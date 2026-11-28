@@ -14,7 +14,4 @@
 | `src/flows/eval/index.ts` | 新增 | eval 桥的 `/health`、`/cases`、`/runs` 调用封装 |
 | `src/xpages/Login/test/mem_flow_orchestration_test.tsx` | 新增 | 三条记忆流程的画布定义 |
 
-## 说明
 
-- 本仓库只含前端；`rsi-flow-visual` 需单独 clone 到同级目录，供 `package.json` 的 `file:../rsi-flow-visual` 使用。
-- 老师验收从首页右侧面板选择 case；eval 桥在实验仓库单独启动（`:8765`）。
