@@ -42,7 +42,7 @@
 - Node 24、pnpm
 - 后端 flow 引擎：`http://localhost:39910`（另一个独立仓库）
 - `@horsecoder/visual-core`：`package.json` 使用 `file:../rsi-flow-visual`。独立 clone 时把 `rsi-flow-visual` 放在同级目录，或把依赖改为你的 git/npm 地址。
-- eval 桥（可选）：`python -m uvicorn eval.serve:app --host 127.0.0.1 --port 8765`；**`eval/` 是根目录实验仓库新增的实验包，不属于本前端仓库**，需要从实验仓库单独运行。本仓库只通过 `/eval-api` rewrite 调它，不包含 eval 源码。
+- eval 桥（可选）：在实验仓库根目录运行 `python -m uvicorn eval.serve:app --host 127.0.0.1 --port 8765`；**`eval/` 是独立实验仓库，不属于本前端仓库**。本仓库只通过 `/eval-api` rewrite 调它，不包含 eval 源码。`scripts/dev.mjs` 会尝试查找 `../eval` 或 `../experiment/eval`。
 
 ### 启动
 
@@ -55,7 +55,7 @@ pnpm dev:web
 EVAL_BRIDGE=0 pnpm dev
 # PowerShell: $env:EVAL_BRIDGE="0"; pnpm dev
 
-# 如果同级目录已 clone 了 rsi-flow-visual 和实验仓库的 eval/，可直接：
+# 如果同级目录已 clone 了 rsi-flow-visual，且实验仓库在 ../experiment，可直接：
 pnpm dev
 # http://localhost:3000
 ```
@@ -64,10 +64,11 @@ pnpm dev
 
 | 命令 / 环境变量 | 行为 |
 |---|---|
-| `pnpm dev` | 尝试从 `../eval/serve.py` 启动 bridge，再启动前端 |
+| `pnpm dev` | 依次查找 `../eval/serve.py`、`../experiment/eval/serve.py`；找到后启动 bridge，再启动前端 |
 | `pnpm dev:web` | 只启动前端 |
 | `EVAL_BRIDGE=0 pnpm dev` | 跳过 bridge |
-| `EVAL_PY=...` | 指定 Python 解释器 |
+| `EVAL_DIR=...` | 显式指定实验仓库的 `eval/` 目录 |
+| `EVAL_PY=...` | 指定 Python 解释器；默认优先实验仓库 `.venv` |
 
 开发环境 rewrite：
 

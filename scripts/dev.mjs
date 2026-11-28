@@ -16,7 +16,15 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const PLATFORM_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_DIR = path.resolve(PLATFORM_DIR, '..');
-const EVAL_DIR = path.join(REPO_DIR, 'eval');
+const EVAL_DIR = (() => {
+  if (process.env.EVAL_DIR) return path.resolve(process.env.EVAL_DIR);
+  const candidates = [
+    path.join(REPO_DIR, 'eval'),
+    path.join(REPO_DIR, 'experiment', 'eval'),
+  ];
+  return candidates.find((dir) => fs.existsSync(path.join(dir, 'serve.py'))) || candidates[0];
+})();
+const EVAL_REPO_DIR = path.dirname(EVAL_DIR);
 const BRIDGE_PORT = 8765;
 
 const children = [];
@@ -35,10 +43,12 @@ function pipeWithTag(child, tag) {
 
 function resolvePython() {
   if (process.env.EVAL_PY) return process.env.EVAL_PY;
-  const venvWin = path.join(REPO_DIR, '.venv', 'Scripts', 'python.exe');
-  const venvUnix = path.join(REPO_DIR, '.venv', 'bin', 'python');
-  if (fs.existsSync(venvWin)) return venvWin;
-  if (fs.existsSync(venvUnix)) return venvUnix;
+  for (const root of [EVAL_REPO_DIR, REPO_DIR]) {
+    const venvWin = path.join(root, '.venv', 'Scripts', 'python.exe');
+    const venvUnix = path.join(root, '.venv', 'bin', 'python');
+    if (fs.existsSync(venvWin)) return venvWin;
+    if (fs.existsSync(venvUnix)) return venvUnix;
+  }
   return process.platform === 'win32' ? 'python' : 'python3';
 }
 
@@ -55,7 +65,7 @@ function startBridge() {
   const bridge = spawn(
     python,
     ['-m', 'uvicorn', 'eval.serve:app', '--host', '127.0.0.1', '--port', String(BRIDGE_PORT)],
-    { cwd: REPO_DIR, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] },
+    { cwd: EVAL_REPO_DIR, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] },
   );
   children.push(bridge);
   pipeWithTag(bridge, 'eval-bridge');
